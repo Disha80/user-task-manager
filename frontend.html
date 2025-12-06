@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .response {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .response.show {
+            display: block;
+        }
+
+        .response.success {
+            background: #d4edda;
+            border-left-color: #28a745;
+        }
+
+        .response.error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+        }
+
+        .token-display {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .user-info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .user-info p {
+            margin: 5px 0;
+        }
+
+        .section-divider {
+            border-top: 3px solid #667eea;
+            margin: 30px 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+
+        .update-btn {
+            background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 User Management System</h1>
+
+        <!-- Health Check -->
+        <div class="card">
+            <h2>System Health Check</h2>
+            <button onclick="checkHealth()">Check API Health</button>
+            <div id="healthResponse" class="response"></div>
+        </div>
+
+        <!-- Registration -->
+        <div class="card" id="registerSection">
+            <h2>📝 Register New User</h2>
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" id="regName" placeholder="Enter your name">
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="regEmail" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" id="regPassword" placeholder="Enter password (min 6 characters)">
+            </div>
+            <div class="form-group">
+                <label>Role:</label>
+                <select id="regRole">
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <button onclick="registerUser()">Register</button>
+            <div id="registerResponse" class="response"></div>
+        </div>
+
+        <!-- Login -->
+        <div class="card" id="loginSection">
+            <h2>🔑 Login</h2>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password">
+            </div>
+            <button onclick="loginUser()">Login</button>
+            <div id="loginResponse" class="response"></div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Protected Section (Hidden until logged in) -->
+        <div id="protectedSection" class="hidden">
+            <div class="card">
+                <h2>👤 User Dashboard <span class="badge">Protected</span></h2>
+                <div id="userInfo" style="margin-bottom: 15px; padding: 10px; background: #e3f2fd; border-radius: 5px;"></div>
+                <button onclick="getUserDetails()">Get My Details</button>
+                <button onclick="logout()" class="logout-btn">Logout</button>
+                <div id="userDetailsResponse" class="response"></div>
+            </div>
+
+            <div class="grid">
+                <!-- Update User -->
+                <div class="card">
+                    <h2>✏️ Update Profile</h2>
+                    <div class="form-group">
+                        <label>New Name:</label>
+                        <input type="text" id="updateName" placeholder="Enter new name">
+                    </div>
+                    <div class="form-group">
+                        <label>New Email:</label>
+                        <input type="email" id="updateEmail" placeholder="Enter new email">
+                    </div>
+                    <button onclick="updateUser()" class="update-btn">Update Profile</button>
+                    <div id="updateResponse" class="response"></div>
+                </div>
+
+                <!-- Delete User -->
+                <div class="card">
+                    <h2>🗑️ Delete Account</h2>
+                    <p style="color: #dc3545; margin-bottom: 15px;">
+                        <strong>Warning:</strong> This action cannot be undone!
+                    </p>
+                    <button onclick="deleteUser()" class="delete-btn">Delete My Account</button>
+                    <div id="deleteResponse" class="response"></div>
+                </div>
+            </div>
+
+            <!-- Task Management Section -->
+            <div class="card">
+                <h2>📋 My Tasks</h2>
+                <div class="form-group">
+                    <label>Task Title:</label>
+                    <input type="text" id="taskTitle" placeholder="Enter task title">
+                </div>
+                <div class="form-group">
+                    <label>Description:</label>
+                    <input type="text" id="taskDesc" placeholder="Enter description">
+                </div>
+                <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="form-group">
+                        <label>Priority:</label>
+                        <select id="taskPriority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Status:</label>
+                        <select id="taskStatus">
+                            <option value="pending" selected>Pending</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="createTask()">Create Task</button>
+                <button onclick="getTasks()" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">View My Tasks</button>
+                <div id="taskResponse" class="response"></div>
+            </div>
+
+            <!-- Admin Section (only visible for admins) -->
+            <div id="adminSection" class="hidden">
+                <div class="card" style="background: linear-gradient(135deg, #fff3cd 0%, #fff8e1 100%); border: 2px solid #ffc107;">
+                    <h2>🔐 Admin Dashboard <span class="badge" style="background: #ffc107; color: #000;">ADMIN ONLY</span></h2>
+                    <button onclick="getAllUsers()">View All Users</button>
+                    <button onclick="getSystemStats()">System Statistics</button>
+                    <button onclick="getAllTasks()">View All Tasks</button>
+                    <div id="adminResponse" class="response"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://127.0.0.1:5000/api/v1';
+        let authToken = localStorage.getItem('authToken') || '';
+        let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        // Check if user is logged in on page load
+        window.onload = function() {
+            if (authToken && currentUser) {
+                showProtectedSection();
+                displayUserInfo();
+            }
+        };
+
+        function showResponse(elementId, message, isSuccess, data = null) {
+            const element = document.getElementById(elementId);
+            element.className = `response show ${isSuccess ? 'success' : 'error'}`;
+            element.innerHTML = message;
+            
+            if (data) {
+                element.innerHTML += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+        }
+
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_BASE}/health`);
+                const data = await response.json();
+                showResponse('healthResponse', '✅ API is healthy!', true, data);
+            } catch (error) {
+                showResponse('healthResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        async function registerUser() {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const role = document.getElementById('regRole')?.value || 'user';
+
+            if (!name || !email || !password) {
+                showResponse('registerResponse', '❌ Please fill all fields', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/register`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({name, email, password, role})
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResponse('registerResponse', '✅ Registration successful!', true, data);
+                    // Clear form
+                    document.getElementById('regName').value = '';
+                    document.getElementById('regEmail').value = '';
+                    document.getElementById('regPassword').value = '';
+                } else {
+                    showResponse('registerResponse', '❌ ' + (data.error || 'Registration failed'), false, data);
+                }
+            } catch (error) {
+                showResponse('registerResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        async function loginUser() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showResponse('loginResponse', '❌ Please fill all fields', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/login`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({email, password})
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showResponse('loginResponse', '✅ Login successful!', true, data);
+                    
+                    // Show protected section
+                    setTimeout(() => {
+                        showProtectedSection();
+                        displayUserInfo();
+                        getUserDetails();
+                    }, 1000);
+                } else {
+                    showResponse('loginResponse', '❌ ' + (data.error || 'Login failed'), false, data);
+                }
+            } catch (error) {
+                showResponse('loginResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        function displayUserInfo() {
+            if (currentUser) {
+                const userInfoDiv = document.getElementById('userInfo');
+                if (userInfoDiv) {
+                    userInfoDiv.innerHTML = `
+                        <strong>👤 ${currentUser.name}</strong> 
+                        <span class="badge">${currentUser.role.toUpperCase()}</span>
+                        <br><small>${currentUser.email}</small>
+                    `;
+                }
+            }
+        }
+
+        async function getUserDetails() {
+            try {
+                const response = await fetch(`${API_BASE}/user`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResponse('userDetailsResponse', '✅ User details retrieved!', true, data);
+                } else {
+                    showResponse('userDetailsResponse', '❌ ' + (data.error || 'Failed to get details'), false, data);
+                    if (response.status === 401) {
+                        logout();
+                    }
+                }
+            } catch (error) {
+                showResponse('userDetailsResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        async function updateUser() {
+            const name = document.getElementById('updateName').value;
+            const email = document.getElementById('updateEmail').value;
+
+            if (!name && !email) {
+                showResponse('updateResponse', '❌ Please enter at least one field to update', false);
+                return;
+            }
+
+            const updateData = {};
+            if (name) updateData.name = name;
+            if (email) updateData.email = email;
+
+            try {
+                const response = await fetch(`${API_BASE}/user`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify(updateData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResponse('updateResponse', '✅ Profile updated successfully!', true, data);
+                    // Clear form
+                    document.getElementById('updateName').value = '';
+                    document.getElementById('updateEmail').value = '';
+                } else {
+                    showResponse('updateResponse', '❌ ' + (data.error || 'Update failed'), false, data);
+                }
+            } catch (error) {
+                showResponse('updateResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        async function deleteUser() {
+            if (!confirm('Are you sure you want to delete your account? This action cannot be undone!')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/user`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResponse('deleteResponse', '✅ Account deleted successfully!', true, data);
+                    setTimeout(() => {
+                        logout();
+                        alert('Your account has been deleted. You will be logged out.');
+                    }, 2000);
+                } else {
+                    showResponse('deleteResponse', '❌ ' + (data.error || 'Delete failed'), false, data);
+                }
+            } catch (error) {
+                showResponse('deleteResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        function showProtectedSection() {
+            document.getElementById('loginSection').classList.add('hidden');
+            document.getElementById('registerSection').classList.add('hidden');
+            document.getElementById('protectedSection').classList.remove('hidden');
+        }
+
+        function logout() {
+            authToken = '';
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('registerSection').classList.remove('hidden');
+            document.getElementById('protectedSection').classList.add('hidden');
+            
+            // Clear all responses
+            document.querySelectorAll('.response').forEach(el => {
+                el.className = 'response';
+                el.innerHTML = '';
+            });
+            
+            // Clear all form fields
+            document.querySelectorAll('input').forEach(input => input.value = '');
+        }
+
+        // Task Management Functions
+        async function createTask() {
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDesc').value;
+            const priority = document.getElementById('taskPriority').value;
+            const status = document.getElementById('taskStatus').value;
+
+            if (!title) {
+                showResponse('taskResponse', '❌ Title is required', false);
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/tasks`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({title, description, priority, status})
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResponse('taskResponse', '✅ Task created successfully!', true, data);
+                    document.getElementById('taskTitle').value = '';
+                    document.getElementById('taskDesc').value = '';
+                    getTasks(); // Refresh task list
+                } else {
+                    showResponse('taskResponse', '❌ ' + (data.error || 'Failed to create task'), false, data);
+                }
+            } catch (error) {
+                showResponse('taskResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        async function getTasks() {
+            try {
+                const response = await fetch(`${API_BASE}/tasks`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    let taskHtml = `<h3>Your Tasks (${data.count})</h3>`;
+                    if (data.tasks.length === 0) {
+                        taskHtml += '<p>No tasks yet. Create one above!</p>';
+                    } else {
+                        taskHtml += '<div style="max-height: 400px; overflow-y: auto;">';
+                        data.tasks.forEach(task => {
+                            const priorityColor = task.priority === 'high' ? '#dc3545' : task.priority === 'medium' ? '#ffc107' : '#28a745';
+                            const statusBadge = task.status === 'completed' ? '✅' : task.status === 'in-progress' ? '🔄' : '⏳';
+                            taskHtml += `
+                                <div style="border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px;">
+                                    <strong>${statusBadge} ${task.title}</strong>
+                                    <span style="float: right; color: ${priorityColor};">Priority: ${task.priority}</span>
+                                    <br><small>${task.description || 'No description'}</small>
+                                    <br><small>Status: ${task.status} | Created: ${new Date(task.created_at).toLocaleString()}</small>
+                                    <br><button onclick="deleteTask(${task.id})" style="margin-top: 5px; padding: 5px 10px; font-size: 12px;">Delete</button>
+                                </div>
+                            `;
+                        });
+                        taskHtml += '</div>';
+                    }
+                    showResponse('taskResponse', taskHtml, true);
+                } else {
+                    showResponse('taskResponse', '❌ ' + (data.error || 'Failed to get tasks'), false, data);
+                }
+            } catch (error) {
+                showResponse('taskResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        async function deleteTask(taskId) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/tasks/${taskId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResponse('taskResponse', '✅ ' + data.message, true);
+                    getTasks(); // Refresh task list
+                } else {
+                    showResponse('taskResponse', '❌ ' + (data.error || 'Failed to delete task'), false, data);
+                }
+            } catch (error) {
+                showResponse('taskResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        // Admin Functions
+        async function getAllUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/users`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    let userHtml = `<h3>All Users (${data.count})</h3>`;
+                    userHtml += '<table style="width: 100%; border-collapse: collapse; margin-top: 10px;">';
+                    userHtml += '<tr style="background: #667eea; color: white;"><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Created</th></tr>';
+                    data.users.forEach(user => {
+                        const roleBadge = user.role === 'admin' ? '🔐' : '👤';
+                        userHtml += `
+                            <tr style="border-bottom: 1px solid #ddd;">
+                                <td>${user.id}</td>
+                                <td>${roleBadge} ${user.name}</td>
+                                <td>${user.email}</td>
+                                <td><span class="badge">${user.role}</span></td>
+                                <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                            </tr>
+                        `;
+                    });
+                    userHtml += '</table>';
+                    showResponse('adminResponse', userHtml, true);
+                } else {
+                    showResponse('adminResponse', '❌ ' + (data.error || 'Failed to get users'), false, data);
+                }
+            } catch (error) {
+                showResponse('adminResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        async function getSystemStats() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/stats`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const stats = data.stats;
+                    let statsHtml = '<h3>📊 System Statistics</h3>';
+                    statsHtml += '<div class="grid" style="grid-template-columns: 1fr 1fr;">';
+                    statsHtml += `
+                        <div style="background: #e3f2fd; padding: 15px; border-radius: 5px; margin: 5px;">
+                            <h4>👥 Users</h4>
+                            <p>Total: <strong>${stats.users.total}</strong></p>
+                            <p>Admins: <strong>${stats.users.admins}</strong></p>
+                            <p>Regular Users: <strong>${stats.users.regular_users}</strong></p>
+                        </div>
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 5px; margin: 5px;">
+                            <h4>📋 Tasks</h4>
+                            <p>Total: <strong>${stats.tasks.total}</strong></p>
+                            <p>Pending: <strong>${stats.tasks.pending}</strong></p>
+                            <p>In Progress: <strong>${stats.tasks.in_progress}</strong></p>
+                            <p>Completed: <strong>${stats.tasks.completed}</strong></p>
+                        </div>
+                    `;
+                    statsHtml += '</div>';
+                    showResponse('adminResponse', statsHtml, true);
+                } else {
+                    showResponse('adminResponse', '❌ ' + (data.error || 'Failed to get stats'), false, data);
+                }
+            } catch (error) {
+                showResponse('adminResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+
+        async function getAllTasks() {
+            try {
+                const response = await fetch(`${API_BASE}/admin/tasks`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    let taskHtml = `<h3>All System Tasks (${data.count})</h3>`;
+                    if (data.tasks.length === 0) {
+                        taskHtml += '<p>No tasks in the system.</p>';
+                    } else {
+                        taskHtml += '<div style="max-height: 400px; overflow-y: auto;">';
+                        data.tasks.forEach(task => {
+                            const priorityColor = task.priority === 'high' ? '#dc3545' : task.priority === 'medium' ? '#ffc107' : '#28a745';
+                            taskHtml += `
+                                <div style="border: 1px solid #ddd; padding: 10px; margin: 10px 0; border-radius: 5px;">
+                                    <strong>${task.title}</strong>
+                                    <span style="float: right; color: ${priorityColor};">Priority: ${task.priority}</span>
+                                    <br><small>User ID: ${task.user_id} | Status: ${task.status}</small>
+                                    <br><small>Created: ${new Date(task.created_at).toLocaleString()}</small>
+                                </div>
+                            `;
+                        });
+                        taskHtml += '</div>';
+                    }
+                    showResponse('adminResponse', taskHtml, true);
+                } else {
+                    showResponse('adminResponse', '❌ ' + (data.error || 'Failed to get tasks'), false, data);
+                }
+            } catch (error) {
+                showResponse('adminResponse', '❌ Error: ' + error.message, false);
+            }
+        }
+    </script>
+</body>
+</html>
